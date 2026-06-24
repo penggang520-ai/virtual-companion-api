@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CharacterStatus {
+  draft
+  compiled
+  testing
+  published
+  disabled
+}
+
+enum MessageRole {
+  user
+  assistant
+  system
+}
+
+enum MediaAssetType {
+  audio
+  image
+  video
+}
+
+enum MediaAssetStatus {
+  pending
+  completed
+  failed
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  apiKeyHash String  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Character {
+  id               String            @id @default(cuid())
+  name             String
+  creatorType      String            @default("platform_admin")
+  visibility       String            @default("private")
+  createdByExternalUserId String?
+  relationshipType String
+  genderIdentity   String
+  targetLocale     String
+  descriptionCn    String
+  personalityCn    Json
+  speakingStyleCn  String
+  profileCn        Json
+  mediaAssets      Json
+  memoryEnabled    Boolean           @default(true)
+  status           CharacterStatus   @default(draft)
+  runtimeCard      Json?
+  variants         CharacterVariant[]
+  conversations    Conversation[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model CharacterVariant {
+  id               String      @id @default(cuid())
+  characterId      String
+  variantId        String
+  nameCn           String
+  creditMultiplier Decimal
+  intensity        String
+  descriptionCn    String?
+  character        Character   @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@unique([characterId, variantId])
+}
+
+model Conversation {
+  id             String            @id @default(cuid())
+  externalUserId String
+  characterId    String
+  activeVariantId String
+  locale         String
+  userTimezone   String
+  character      Character         @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  messages       Message[]
+  modeSwitches   ModeSwitchEvent[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([externalUserId, characterId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  metadata       Json?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  mediaAssets    MessageMediaAsset[]
+  createdAt      DateTime     @default(now())
+}
+
+model MessageMediaAsset {
+  id             String           @id @default(cuid())
+  messageId      String
+  type           MediaAssetType
+  status         MediaAssetStatus @default(pending)
+  provider       String
+  model          String
+  url            String?
+  mimeType       String?
+  durationMs     Int?
+  sizeBytes      Int?
+  metadata       Json?
+  errorMessage   String?
+  message        Message          @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([messageId, type])
+}
+
+model UserCharacterMemory {
+  id             String   @id @default(cuid())
+  externalUserId String
+  characterId    String
+  nickname       String?
+  userAvatarUrl  String?
+  preferredLanguage String?
+  preferredNames Json
+  likes          Json
+  boundaries     Json
+  relationshipState Json
+  importantEvents Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([externalUserId, characterId])
+}
+
+model ModeSwitchEvent {
+  id             String       @id @default(cuid())
+  conversationId String
+  fromVariantId  String?
+  toVariantId    String
+  reason         String?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+}
+
+model ModelCallLog {
+  id             String   @id @default(cuid())
+  provider       String
+  model          String
+  purpose        String
+  latencyMs      Int?
+  promptTokens   Int?
+  completionTokens Int?
+  totalTokens    Int?
+  status         String
+  errorMessage   String?
+  createdAt      DateTime @default(now())
+}

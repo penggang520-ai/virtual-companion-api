@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Virtual Companion API Test Client</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="panel">
+        <div class="brand">
+          <div class="mark">VC</div>
+          <div>
+            <h1>Test Client</h1>
+            <p>Local API debugger</p>
+          </div>
+        </div>
+
+        <section class="group">
+          <h2>Connection</h2>
+          <label>
+            API Base
+            <input id="apiBase" value="http://127.0.0.1:3100" />
+          </label>
+          <label>
+            API Key
+            <input id="apiKey" value="local-dev-key" />
+          </label>
+        </section>
+
+        <section class="group">
+          <h2>Character</h2>
+          <label>
+            Character ID
+            <input id="characterId" placeholder="Create or paste an ID" />
+          </label>
+          <label>
+            Variant
+            <select id="variantId">
+              <option value="normal">normal · 1x</option>
+              <option value="sexy">sexy · 2x</option>
+              <option value="wild">wild · 3x</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button id="createCharacterBtn" type="button">Create Luna</button>
+            <button id="switchWildBtn" type="button">Switch Wild</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2>User</h2>
+          <label>
+            User ID
+            <input id="userId" value="user_123" />
+          </label>
+          <label>
+            Nickname
+            <input id="nickname" value="Alex" />
+          </label>
+          <label>
+            User Avatar URL
+            <input id="userAvatar" value="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=128&h=128&fit=crop&crop=faces" />
+          </label>
+          <label>
+            Locale
+            <input id="locale" value="en-US" />
+          </label>
+          <label>
+            Timezone
+            <input id="timezone" value="America/Los_Angeles" />
+          </label>
+        </section>
+
+        <section class="group">
+          <h2>Automation</h2>
+          <label class="check">
+            <input id="autoIdle" type="checkbox" checked />
+            Enable idle proactive test
+          </label>
+          <label>
+            Idle seconds
+            <input id="idleSeconds" type="number" value="38" min="1" />
+          </label>
+          <button id="proactiveBtn" type="button">Trigger Proactive</button>
+          <button id="clearConversationBtn" class="danger-button" type="button">Clear Conversation</button>
+        </section>
+
+        <section class="group">
+          <h2>Debug</h2>
+          <pre id="debugLog">Ready.</pre>
+        </section>
+      </aside>
+
+      <section class="chat" id="chatSurface">
+        <header class="chat-header">
+          <img id="characterAvatar" alt="" class="avatar" />
+          <div>
+            <h2 id="characterName">Luna</h2>
+            <p id="statusText">Online · Idle</p>
+          </div>
+          <div class="pill" id="billingPill">0 credits</div>
+        </header>
+
+        <div class="messages" id="messages"></div>
+
+        <form class="composer" id="chatForm">
+          <input id="messageInput" autocomplete="off" value="Can you be wilder?" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
