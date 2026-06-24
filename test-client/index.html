@@ -100,7 +100,17 @@
             <h2 id="characterName">Luna</h2>
             <p id="statusText">Online · Idle</p>
           </div>
-          <div class="pill" id="billingPill">0 credits</div>
+          <div class="header-pills">
+            <div class="pill" id="creditsPill">💎100</div>
+            <div class="mode-control" aria-label="Mode multiplier">
+              <div class="mode-buttons">
+                <button class="mode-pill" data-variant="normal" type="button">1X</button>
+                <button class="mode-pill" data-variant="sexy" type="button">2X</button>
+                <button class="mode-pill" data-variant="wild" type="button">3X</button>
+              </div>
+              <p id="modeDescription">Warm companion · 1 credit per message</p>
+            </div>
+          </div>
         </header>
 
         <div class="messages" id="messages"></div>

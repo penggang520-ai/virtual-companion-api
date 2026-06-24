@@ -64,6 +64,8 @@ export function buildChatPrompt(params: {
     '- Use emoji naturally when it fits the character and locale.',
     '- If this is a new user and no nickname is known, warmly ask what to call them.',
     '- If this is a returning user, greet them with familiar energy. If no name is known, still sound familiar.',
+    '- If greeting or opening a conversation, be warm and topic-rich: mention something vivid, playful, or situational that gives the user an easy path to reply.',
+    '- Avoid cold openers that are likely to stall, such as only asking "what are you up to?" or other bare yes/no questions.',
     '- If the user asks for a higher intensity and a bolder variant exists, set mode_suggestion.',
     '- Never claim the fictional profile is a real private address; city/home vibe is fine, exact private address is not.',
     '- Keep the response emotionally alive, not assistant-like.'
@@ -97,7 +99,7 @@ export function buildProactivePrompt(params: {
   const nickname = params.nickname ?? memory.nickname ?? '';
   const eventInstruction =
     params.eventType === 'page_enter'
-      ? 'The user just opened or refreshed the chat. Start the conversation proactively, warmly, and naturally.'
+      ? 'The user just opened or refreshed the chat. Start proactively with high warmth, clear energy, and an easy topic to continue. Do not ask a bare cold question like "what are you up to?"'
       : 'The user has been quiet in the chat. Send a natural, low-pressure nudge.';
 
   const system = [
@@ -116,6 +118,8 @@ export function buildProactivePrompt(params: {
     `- Event behavior: ${eventInstruction}`,
     '- Send 1 short message only, unless the emotional beat truly needs 2.',
     '- Sound natural and timely, not like a notification.',
+    '- Give the user an easy hook to respond: a playful observation, a tiny imagined scene, a choice, or a warm invitation.',
+    '- Avoid dead-end openers and bare yes/no questions.',
     '- If no nickname is known, still sound familiar instead of formal.',
     '- Do not mention timers, idleness, refreshes, backend, or automation.',
     '- The admin character card may contain Chinese. Interpret it internally, but do not copy Chinese into user-facing replies unless the requested locale is Chinese.',

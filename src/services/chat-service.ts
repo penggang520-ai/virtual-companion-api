@@ -18,9 +18,24 @@ function shouldSuggestWild(message: string, currentVariant: CharacterVariant, ch
   if (!hasWild) return null;
 
   const normalized = message.toLowerCase();
-  const wantsMore = ['more intense', 'wilder', 'be bolder', 'more bold', 'not enough', '更大胆', '更刺激'].some((phrase) =>
-    normalized.includes(phrase)
-  );
+  const wantsMore = [
+    'more intense',
+    'wilder',
+    'be wilder',
+    'go wild',
+    'wild mode',
+    'be bolder',
+    'more bold',
+    'not enough',
+    'too tame',
+    'spicier',
+    'more spicy',
+    '更大胆',
+    '更刺激',
+    '狂野',
+    '奔放',
+    '不够劲'
+  ].some((phrase) => normalized.includes(phrase));
 
   if (!wantsMore) return null;
 

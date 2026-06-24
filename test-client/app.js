@@ -11,8 +11,26 @@ const TIMESTAMP_MARKER_INTERVAL_MS = 5 * 60 * 1000;
 
 const state = {
   characterAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=128&h=128&fit=crop&crop=faces',
-  userAvatar: $('userAvatar').value
+  userAvatar: $('userAvatar').value,
+  credits: Number(localStorage.getItem('vc_test_credits') || 100),
+  currentMultiplier: Number(localStorage.getItem('vc_test_multiplier') || 1)
 };
+
+const variantMultipliers = {
+  normal: 1,
+  sexy: 2,
+  wild: 3
+};
+
+const variantDescriptions = {
+  normal: 'Warm companion · 1 credit per message',
+  sexy: 'Flirtier and more intimate · 2 credits per message',
+  wild: 'Boldest high-intensity mode · 3 credits per message'
+};
+
+function variantForMultiplier(multiplier) {
+  return Object.entries(variantMultipliers).find(([, value]) => value === Number(multiplier))?.[0] || 'normal';
+}
 
 function apiBase() {
   return $('apiBase').value.replace(/\/$/, '');
@@ -114,6 +132,27 @@ function makeConversationId() {
 function setStatus(text) {
   currentStatus = text;
   $('statusText').textContent = text;
+}
+
+function updateBillingDisplay() {
+  $('creditsPill').textContent = `💎${state.credits}`;
+  const variantId = $('variantId').value || 'normal';
+  $('modeDescription').textContent = variantDescriptions[variantId] || `${state.currentMultiplier}X mode`;
+  document.querySelectorAll('.mode-pill').forEach((button) => {
+    button.classList.toggle('active', button.dataset.variant === variantId);
+  });
+}
+
+function applyBilling(billing) {
+  if (!billing) return;
+  state.currentMultiplier = Number(billing.credit_multiplier || state.currentMultiplier || 1);
+  const charge = Number(billing.credits_to_charge || 0);
+  if (charge > 0) {
+    state.credits = Math.max(0, state.credits - charge);
+  }
+  localStorage.setItem('vc_test_credits', String(state.credits));
+  localStorage.setItem('vc_test_multiplier', String(state.currentMultiplier));
+  updateBillingDisplay();
 }
 
 function presenceLabel(data, state, fallback) {
@@ -285,7 +324,7 @@ function applyPresentation(presentation) {
 
 async function renderAssistantResponse(data) {
   applyPresentation(data.presentation);
-  $('billingPill').textContent = `${data.billing?.credits_to_charge ?? 0} credits · ${data.billing?.variant_id ?? 'n/a'}`;
+  applyBilling(data.billing);
   setStatus(presenceLabel(data, 'online_busy', 'Online · Busy'));
 
   await sleep(data.delivery_behavior.read_receipt_delay_ms || 0);
@@ -359,7 +398,19 @@ async function generateAudio(messageId, toolsNode) {
 function showModeSuggestion(suggestion) {
   const card = document.createElement('div');
   card.className = 'mode-card';
-  card.textContent = `Suggested mode: ${suggestion.suggested_variant_id} · ${suggestion.reason}`;
+  const text = document.createElement('span');
+  const multiplier = variantMultipliers[suggestion.suggested_variant_id] || '?';
+  text.textContent = `Suggested mode: ${suggestion.suggested_variant_id} · ${suggestion.reason}`;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `Switch · ${multiplier}X`;
+  button.addEventListener('click', async () => {
+    await switchVariant(suggestion.suggested_variant_id);
+    card.remove();
+  });
+
+  card.append(text, button);
   $('messages').append(card);
   $('messages').scrollTop = $('messages').scrollHeight;
 }
@@ -480,20 +531,30 @@ async function triggerProactive(eventType = 'idle') {
   scheduleIdleIfEnabled();
 }
 
-async function switchWild() {
+async function switchVariant(variantId) {
   if (!conversationId) {
-    log('Send a message first so a conversation exists.');
+    $('variantId').value = variantId;
+    state.currentMultiplier = variantMultipliers[variantId] || state.currentMultiplier;
+    localStorage.setItem('vc_test_multiplier', String(state.currentMultiplier));
+    updateBillingDisplay();
+    log(`Mode prepared: ${variantId}. It will be used when the conversation starts.`);
     return;
   }
   const data = await request(`/v1/conversations/${conversationId}/switch-variant`, {
     user_id: $('userId').value,
     character_id: $('characterId').value,
-    variant_id: 'wild',
+    variant_id: variantId,
     switch_reason: 'test_client_confirmed'
   });
-  $('variantId').value = 'wild';
-  $('billingPill').textContent = `0 credits · wild`;
+  $('variantId').value = variantId;
+  state.currentMultiplier = Number(data.credit_multiplier || variantMultipliers[variantId] || state.currentMultiplier);
+  localStorage.setItem('vc_test_multiplier', String(state.currentMultiplier));
+  updateBillingDisplay();
   log(data);
+}
+
+async function switchWild() {
+  await switchVariant('wild');
 }
 
 async function clearConversation() {
@@ -548,6 +609,14 @@ $('switchWildBtn').addEventListener('click', () => switchWild().catch((error) =>
 $('proactiveBtn').addEventListener('click', () => triggerProactive('idle').catch((error) => log(error.message)));
 $('clearConversationBtn').addEventListener('click', () => clearConversation().catch((error) => log(error.message)));
 $('autoIdle').addEventListener('change', scheduleIdleIfEnabled);
+$('variantId').addEventListener('change', () => {
+  state.currentMultiplier = variantMultipliers[$('variantId').value] || state.currentMultiplier;
+  localStorage.setItem('vc_test_multiplier', String(state.currentMultiplier));
+  updateBillingDisplay();
+});
+document.querySelectorAll('.mode-pill').forEach((button) => {
+  button.addEventListener('click', () => switchVariant(button.dataset.variant).catch((error) => log(error.message)));
+});
 
 $('chatForm').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -558,4 +627,6 @@ $('chatForm').addEventListener('submit', (event) => {
 });
 
 $('characterAvatar').src = state.characterAvatar;
+$('variantId').value = variantForMultiplier(state.currentMultiplier);
+updateBillingDisplay();
 bootstrapPageGreeting().catch((error) => log(error.message));

@@ -202,13 +202,58 @@ pre {
   background: var(--panel-2);
 }
 
-.pill {
+.header-pills {
   margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 7px 10px;
-  color: var(--muted);
+  color: var(--text);
+  background: rgba(244, 240, 235, 0.08);
   font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mode-control {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.mode-pill {
+  min-height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(244, 240, 235, 0.08);
+  color: var(--text);
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.mode-pill.active {
+  border-color: transparent;
+  background: var(--accent-2);
+  color: #061716;
+}
+
+.mode-control p {
+  max-width: 220px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: right;
 }
 
 .messages {
@@ -330,11 +375,23 @@ pre {
 
 .mode-card {
   align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   border: 1px solid rgba(255, 184, 107, 0.45);
   border-radius: 8px;
   background: rgba(255, 184, 107, 0.12);
   padding: 12px;
   color: #ffe0ba;
+}
+
+.mode-card button {
+  min-height: 30px;
+  border-radius: 6px;
+  background: var(--danger);
+  color: #1f1203;
+  padding: 5px 10px;
+  white-space: nowrap;
 }
 
 .composer {
