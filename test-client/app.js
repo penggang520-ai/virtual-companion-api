@@ -5,6 +5,9 @@ let idleTimer = null;
 let currentStatus = 'Online · Idle';
 let lastUserReceipt = null;
 let autoGreetingStarted = false;
+let lastTimestampMarkerAt = null;
+
+const TIMESTAMP_MARKER_INTERVAL_MS = 5 * 60 * 1000;
 
 const state = {
   characterAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=128&h=128&fit=crop&crop=faces',
@@ -61,6 +64,40 @@ function localIsoWithOffset() {
   const hh = String(Math.floor(abs / 60)).padStart(2, '0');
   const mm = String(abs % 60).padStart(2, '0');
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${sign}${hh}:${mm}`;
+}
+
+function formatTimeMarker(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const timeZone = $('timezone').value || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const now = new Date();
+  const dateParts = timeZoneParts(date, timeZone);
+  const nowParts = timeZoneParts(now, timeZone);
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const yesterdayParts = timeZoneParts(yesterday, timeZone);
+  const timeText = `${dateParts.hour}:${dateParts.minute}`;
+  const isToday = dateParts.year === nowParts.year && dateParts.month === nowParts.month && dateParts.day === nowParts.day;
+  const isYesterday =
+    dateParts.year === yesterdayParts.year && dateParts.month === yesterdayParts.month && dateParts.day === yesterdayParts.day;
+
+  if (isToday) return timeText;
+  if (isYesterday) return `Yesterday ${timeText}`;
+  return `${dateParts.year}-${dateParts.month}-${dateParts.day} ${timeText}`;
+}
+
+function maybeAppendTimeMarker(createdAt, options = {}) {
+  const date = createdAt ? new Date(createdAt) : new Date();
+  if (Number.isNaN(date.getTime())) return;
+  const shouldShow =
+    options.force || !lastTimestampMarkerAt || date.getTime() - lastTimestampMarkerAt.getTime() >= TIMESTAMP_MARKER_INTERVAL_MS;
+  if (!shouldShow) return;
+
+  const marker = document.createElement('div');
+  marker.className = 'time-marker';
+  marker.textContent = formatTimeMarker(date);
+  $('messages').append(marker);
+  lastTimestampMarkerAt = date;
 }
 
 function log(data) {
@@ -138,6 +175,8 @@ function createIconButton(label) {
 }
 
 function appendBubble(role, content, avatarUrl, options = {}) {
+  maybeAppendTimeMarker(options.createdAt);
+
   const row = document.createElement('div');
   row.className = `bubble-row ${role}`;
 
@@ -193,6 +232,7 @@ async function loadConversationHistory() {
   const data = await getRequest(`/v1/conversations/${conversationId}/messages`);
   applyPresentation(data.presentation);
   $('messages').textContent = '';
+  lastTimestampMarkerAt = null;
 
   for (const message of data.messages || []) {
     if (message.role === 'system') continue;
@@ -200,7 +240,8 @@ async function loadConversationHistory() {
     const avatar = role === 'assistant' ? state.characterAvatar : $('userAvatar').value;
     appendBubble(role, message.content, avatar, {
       messageId: role === 'assistant' ? message.message_id : undefined,
-      receipt: role === 'user' ? 'Read' : undefined
+      receipt: role === 'user' ? 'Read' : undefined,
+      createdAt: message.created_at
     });
 
     const latestAudio = (message.media_assets || []).find((asset) => asset.type === 'audio');
@@ -259,7 +300,7 @@ async function renderAssistantResponse(data) {
 
   for (const message of data.messages || []) {
     await sleep(message.delay_ms || 0);
-    appendBubble('assistant', message.content, state.characterAvatar, { messageId: message.message_id });
+    appendBubble('assistant', message.content, state.characterAvatar, { messageId: message.message_id, createdAt: message.created_at });
   }
 
   if (data.mode_suggestion) {
@@ -470,6 +511,7 @@ async function clearConversation() {
   const data = await deleteRequest(`/v1/conversations/${conversationId}/messages`);
   $('messages').textContent = '';
   lastUserReceipt = null;
+  lastTimestampMarkerAt = null;
   setStatus('Online · Idle');
   log(data);
 }

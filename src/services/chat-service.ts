@@ -282,6 +282,7 @@ export class ChatService {
         message_id: message.id,
         type: 'text',
         content: message.content,
+        created_at: message.createdAt.toISOString(),
         delay_ms: 900 + index * 1100
       })),
       delivery_behavior: {
@@ -436,6 +437,7 @@ export class ChatService {
         message_id: message.id,
         type: 'text',
         content: message.content,
+        created_at: message.createdAt.toISOString(),
         delay_ms: 700 + index * 900
       })),
       delivery_behavior: {

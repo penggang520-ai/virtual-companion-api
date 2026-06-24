@@ -219,6 +219,16 @@ pre {
   overflow-y: auto;
 }
 
+.time-marker {
+  align-self: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 12px 0 6px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
 .bubble-row {
   display: flex;
   gap: 10px;

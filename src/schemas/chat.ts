@@ -59,6 +59,7 @@ export type ChatResponse = {
     message_id: string;
     type: 'text';
     content: string;
+    created_at: string;
     delay_ms: number;
   }>;
   delivery_behavior: {

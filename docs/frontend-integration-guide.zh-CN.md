@@ -309,6 +309,7 @@ Content-Type: application/json
       "message_id": "cm8msg_123",
       "type": "text",
       "content": "Oh, Alex... want me to be a little less innocent? 😏",
+      "created_at": "2026-06-24T03:01:16.000Z",
       "delay_ms": 900
     }
   ],
@@ -363,6 +364,7 @@ Content-Type: application/json
 8. 回复完成后，角色状态回到 `presence.labels.online_idle`。
 9. 根据 `billing.credits_to_charge` 处理扣费。
 10. 如果有 `mode_suggestion`，前端弹出模式升级确认。
+11. 可以使用 `messages[].created_at` 作为 AI 消息的真实生成时间。
 
 ## 8. 读取聊天记录
 
@@ -420,6 +422,8 @@ Content-Type: application/json
 - `assistant` 消息可以展示语音按钮。
 - 如果 `media_assets` 里已有 audio，可直接展示已有播放器，避免重复生成。
 - `user` 消息恢复时可默认显示 `Read`。
+- 聊天流中建议使用居中的时间分隔条，而不是每条消息都显示时间。
+- 第一条消息显示时间；后续相邻消息间隔超过 5 分钟时再显示新的时间分隔条。
 
 ## 9. 清空聊天记录
 
@@ -540,6 +544,7 @@ Content-Type: application/json
       "message_id": "cm8msg_456",
       "type": "text",
       "content": "Still here with me, Alex? 😏",
+      "created_at": "2026-06-24T03:03:22.000Z",
       "delay_ms": 700
     }
   ],
